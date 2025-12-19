@@ -12,7 +12,7 @@ import { environment } from '../environments/environment';
 })
 export class App implements OnInit {
   private API = environment.apiUrl;
-  
+
   productos: any[] = [];
   carrito: any[] = [];
   total: number = 0;
@@ -23,15 +23,27 @@ export class App implements OnInit {
 
   ngOnInit() {
     console.log(' ngOnInit ejecutado');
-    this.cargarCarrito();      
+    this.cargarCarrito();
     this.cargarProductos();
+  }
+
+  getImage(nombre: string): string {
+    const n = nombre.toLowerCase().replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i').replace(/ó/g, 'o').replace(/ú/g, 'u');
+
+    if (n.includes('mouse') || n.includes('raton')) return '/images/mausegamer.png';
+    if (n.includes('teclado') && n.includes('mecanico')) return '/images/tecladomecanico.png';
+    if (n.includes('teclado')) return '/images/tecladogamer.png';
+    if (n.includes('audifono') || n.includes('auricular')) return '/images/audifonosgamer.png';
+
+    // Default fallback
+    return '/images/tecladogamer.png';
   }
 
   // PRODUCTOS
 
   cargarProductos() {
     console.log(' Intentando conectar con:', `${this.API}/productos`);
-    
+
     this.http.get<any[]>(`${this.API}/productos`).subscribe({
       next: (data) => {
         this.productos = data;
@@ -45,26 +57,26 @@ export class App implements OnInit {
     });
   }
 
-  
+
   // CARRITO
-  
+
   agregarAlCarrito(producto: any) {
     console.log(' Agregando:', producto);
     this.carrito.push(producto);
     this.calcularTotal();
-    this.guardarCarrito();     
+    this.guardarCarrito();
   }
 
   eliminar(index: number) {
     this.carrito.splice(index, 1);
     this.calcularTotal();
-    this.guardarCarrito();     
+    this.guardarCarrito();
   }
 
   vaciar() {
     this.carrito = [];
     this.total = 0;
-    localStorage.removeItem('carrito'); 
+    localStorage.removeItem('carrito');
   }
 
   calcularTotal() {
@@ -76,7 +88,7 @@ export class App implements OnInit {
   }
 
 
-  
+
   guardarCarrito() {
     localStorage.setItem('carrito', JSON.stringify(this.carrito));
   }
